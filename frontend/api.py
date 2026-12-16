@@ -35,3 +35,23 @@ def get_challenges() -> list:
 
 def get_leaderboard() -> list:
     return mocks.LEADERBOARD if C.USE_MOCKS else _real("leaderboard")
+
+
+
+def get_profile() -> dict:
+    return mocks.PROFILE if C.USE_MOCKS else _real("profile")
+
+def update_profile(**fields) -> dict:
+    if C.USE_MOCKS:
+        mocks.PROFILE.update(fields)
+        return mocks.PROFILE
+    return _real("update_profile")
+
+def get_activity() -> list:
+    return mocks.ACTIVITY if C.USE_MOCKS else _real("activity")
+
+def get_achievements() -> list:
+    return mocks.ACHIEVEMENTS if C.USE_MOCKS else _real("achievements")
+
+def get_exercise_levels() -> dict:
+    return mocks.EXERCISE_LEVELS if C.USE_MOCKS else _real("exercise_levels")
