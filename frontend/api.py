@@ -85,3 +85,46 @@ def join_challenge(cid: str) -> dict:
         board = mocks.CHALLENGE_BOARDS.setdefault(cid, [])
         board.append((str(len(board) + 1), "Tomáš (ty)", "TK", 0, True))
     return c
+
+
+
+def get_challenge_types() -> list:
+    return mocks.CHALLENGE_TYPES if C.USE_MOCKS else _real("challenge_types")
+
+def get_friends() -> list:
+    return mocks.FRIENDS if C.USE_MOCKS else _real("friends")
+
+def create_challenge(data: dict) -> dict:
+    """data: title, description, kind, unit, goal_value, start (date), days, invited (jména), public."""
+    if not C.USE_MOCKS:
+        return _real("create_challenge")
+    from datetime import date, timedelta
+    start, days = data["start"], data["days"]
+    end = start + timedelta(days=days - 1)
+    today = date.today()
+    if start > today:
+        time_label = f"začíná {start.day}. {start.month}."
+    else:
+        left = max((end - today).days + 1, 0)
+        time_label = (f"zbývá {left} den" if left == 1 else
+                      f"zbývají {left} dny" if 2 <= left <= 4 else f"zbývá {left} dní")
+    if start.month == end.month:
+        period = f"{start.day}.–{end.day}. {end.month}."
+    else:
+        period = f"{start.day}. {start.month}.–{end.day}. {end.month}."
+    invited = data["invited"]
+    cid = f"c{len(mocks.CHALLENGES) + 1}"
+    c = {
+        "id": cid, "title": data["title"],
+        "subtitle": f"S kamarády: {len(invited)}" if invited else "Jen ty",
+        "kind": data["kind"], "color": mocks.KIND_COLORS.get(data["kind"], C.PRIMARY),
+        "joined": True, "goal_value": data["goal_value"], "my_value": 0, "unit": data["unit"],
+        "progress": 0.0, "time_label": time_label, "period": period,
+        "participants": 1 + len(invited),
+        "description": data["description"] or "Bez popisu.",
+        "rules": ["Počítá se vše, co zapíšeš v záložce Záznam."]
+                 + ([] if data["public"] else ["Challenge je jen pro pozvané."]),
+    }
+    mocks.CHALLENGES.insert(0, c)
+    mocks.CHALLENGE_BOARDS[cid] = [("1", "Tomáš (ty)", "TK", 0, True)]
+    return c

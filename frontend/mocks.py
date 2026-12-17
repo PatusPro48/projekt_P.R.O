@@ -98,3 +98,10 @@ EXERCISE_LEVELS = {
     "Plank": {"level": 3, "title": "Začátečník", "progress": 0.5,
               "best": "2:10 min", "next": "3:00 min"},
 }
+
+CHALLENGE_TYPES = [("Kliky", "push", "kliků"), ("Běh", "run", "km"), ("Plank", "time", "min"),
+                   ("Chůze", "legs", "kroků"), ("Dřepy", "legs", "dřepů")]
+
+KIND_COLORS = {"push": C.PRIMARY, "run": C.STREAK, "time": C.TEAL, "legs": "#8B5CF6"}
+
+FRIENDS = [("Lucie", "LN"), ("Martin", "MB"), ("Eliška", "EV"), ("Jakub", "JH"), ("Petra", "PS")]

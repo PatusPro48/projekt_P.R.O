@@ -80,7 +80,11 @@ def build(state, go, challenge_id=None):
             return [challenge_card(c, width=None, on_click=lambda e, i=c["id"]: show_detail(i)) for c in cs]
 
         root.controls = [
-            page_title("Challenge", "Soutěž s kamarády"),
+                        ft.Row([page_title("Challenge", "Soutěž s kamarády"),
+                    ft.Button("Nová", icon=ft.Icons.ADD, on_click=lambda e: go("challenge_new"),
+                              style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
+                                                   shape=ft.RoundedRectangleBorder(radius=14)))],
+                   alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
             section_title("Moje challenge"),
             *(cards(mine) or [ft.Text("Zatím nejsi v žádné challenge.", size=13, color=C.MUTED)]),
             *([section_title("K dispozici"), *cards(other)] if other else []),
