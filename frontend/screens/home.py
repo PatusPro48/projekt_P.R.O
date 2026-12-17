@@ -86,13 +86,15 @@ def _week_strip(week):
 
 def build(state, go):
     board = api.get_leaderboard()[:4]
+    challenges = api.get_challenges()
     return ft.Column([
         _header(state.user),
         _today_workout(api.get_today(), go),
         _week_strip(api.get_week()),
         ft.Column([
-            section_title("Aktivní challenge", "Všechny", lambda e: go(3)),
-            ft.Row([challenge_card(c) for c in api.get_challenges()],
+            section_title("Aktivní challenge", "Všechny", lambda e: go("challenges")),
+            ft.Row([challenge_card(c, on_click=lambda e, i=c["id"]: go("challenges", challenge_id=i))
+                    for c in challenges if c["joined"]],
                    scroll=ft.ScrollMode.HIDDEN, spacing=12),
         ], spacing=10),
         ft.Column([

@@ -1,21 +1,7 @@
 import flet as ft
-import api, state
+import api
 import config as C
 
-def build(page, on_success):
-    email = ft.TextField(label="E-mail")
-    password = ft.TextField(label="Heslo", password=True, can_reveal_password=True)
-    error = ft.Text(color=ft.Colors.RED)
-
-    def do_login(e):
-        try:
-            state.token = api.login(email.value, password.value)["access_token"]
-            on_success()
-        except Exception:
-            error.value = "Přihlášení se nezdařilo"
-            page.update()
-
-    return ft.Column([email, password, ft.Button("Přihlásit", on_click=do_login), error])
 
 def build(on_login):
     email = ft.TextField(label="E-mail", value="tomas@example.com", border_radius=14,
@@ -27,7 +13,7 @@ def build(on_login):
     def submit(e):
         try:
             user = api.login(email.value, password.value)
-        except Exception as ex:           # např. backend neodpovídá
+        except Exception as ex:
             error.value = f"Přihlášení se nezdařilo: {ex}"
             error.update()
             return

@@ -2,8 +2,9 @@
 import flet as ft
 import config as C
 from state import AppState
-from screens import login, home, planner, log, social, profile
+from screens import login, home, planner, log, social, profile, challenge
 
+# (modul obrazovky, popisek, ikona, ikona když je vybráno)
 TABS = [
     (home, "Domů", ft.Icons.HOME_OUTLINED, ft.Icons.HOME),
     (planner, "Plán", ft.Icons.CALENDAR_MONTH_OUTLINED, ft.Icons.CALENDAR_MONTH),
@@ -11,6 +12,9 @@ TABS = [
     (social, "Sociální", ft.Icons.GROUPS_OUTLINED, ft.Icons.GROUPS),
     (profile, "Profil", ft.Icons.PERSON_OUTLINE, ft.Icons.PERSON),
 ]
+
+# obrazovky mimo spodní lištu: název -> (modul, která záložka zůstane zvýrazněná)
+ROUTES = {"challenges": (challenge, 3)}
 
 
 def main(page: ft.Page):
@@ -36,16 +40,18 @@ def main(page: ft.Page):
         state.user = user
         body = ft.Container(expand=True, padding=ft.Padding.only(left=18, right=18, top=12))
 
-        def navigate(i):
-            state.tab = i
-            nav.selected_index = i
-            body.content = TABS[i][0].build(state, navigate)
+        def navigate(target, **kw):
+            """target = číslo záložky, nebo název z ROUTES; kw se předá obrazovce."""
+            module, tab = ROUTES[target] if isinstance(target, str) else (TABS[target][0], target)
+            state.tab = tab
+            nav.selected_index = tab
+            body.content = module.build(state, navigate, **kw)
             page.update()
 
         nav = ft.NavigationBar(
             bgcolor=C.SURFACE, indicator_color=C.PRIMARY_SOFT, selected_index=0,
             destinations=[ft.NavigationBarDestination(icon=i, selected_icon=si, label=lbl)
-                for _, lbl, i, si in TABS],
+                          for _, lbl, i, si in TABS],
             on_change=lambda e: navigate(e.control.selected_index),
         )
         root.content = body

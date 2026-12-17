@@ -9,6 +9,13 @@ ICONS = {
 }
 
 
+def fmt_num(v):
+    """1234 -> '1 234', 4.5 -> '4,5'."""
+    if isinstance(v, float) and not v.is_integer():
+        return f"{v:.1f}".replace(".", ",")
+    return f"{int(v):,}".replace(",", " ")
+
+
 def card(content, padding=16, bgcolor=C.SURFACE, on_click=None):
     return ft.Container(content=content, padding=padding, bgcolor=bgcolor,
                         border_radius=20, on_click=on_click)
@@ -30,10 +37,10 @@ def page_title(text, subtitle=None):
     return ft.Column(items, spacing=0)
 
 
-def challenge_card(c, width=220):
+def challenge_card(c, width=220, on_click=None):
     color = c["color"]
     return ft.Container(
-        width=width, padding=16, bgcolor=C.SURFACE, border_radius=20,
+        width=width, padding=16, bgcolor=C.SURFACE, border_radius=20, on_click=on_click,
         content=ft.Column([
             ft.Container(ft.Icon(ICONS[c["kind"]], color=color, size=22), width=42, height=42,
                          border_radius=14, bgcolor=ft.Colors.with_opacity(0.14, color),
@@ -43,7 +50,7 @@ def challenge_card(c, width=220):
             ft.ProgressBar(value=c["progress"], color=color, bgcolor=C.BG, height=8, border_radius=4),
             ft.Row([ft.Text(f"{int(c['progress'] * 100)} %", size=12,
                             weight=ft.FontWeight.W_700, color=C.INK),
-                    ft.Text(f"zbývá {c['days_left']} dní", size=12, color=C.MUTED)],
+                    ft.Text(c["time_label"], size=12, color=C.MUTED)],
                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
         ], spacing=8),
     )
