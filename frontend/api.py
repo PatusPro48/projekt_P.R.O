@@ -40,6 +40,10 @@ def get_leaderboard() -> list:
     return mocks.LEADERBOARD if C.USE_MOCKS else _real("leaderboard")
 
 
+def get_exercise_leaderboards() -> dict:
+    return mocks.EXERCISE_LEADERBOARDS if C.USE_MOCKS else _real("exercise_leaderboards")
+
+
 
 def get_profile() -> dict:
     return mocks.PROFILE if C.USE_MOCKS else _real("profile")
@@ -128,3 +132,60 @@ def create_challenge(data: dict) -> dict:
     mocks.CHALLENGES.insert(0, c)
     mocks.CHALLENGE_BOARDS[cid] = [("1", "Tomáš (ty)", "TK", 0, True)]
     return c
+
+
+def get_workout_types() -> list:
+    return mocks.WORKOUT_TYPES if C.USE_MOCKS else _real("workout_types")
+
+
+def get_exercise_presets() -> list:
+    return mocks.EXERCISE_PRESETS if C.USE_MOCKS else _real("exercise_presets")
+
+
+def get_session(sid: str) -> dict:
+    if not C.USE_MOCKS:
+        return _real("session")
+    return next(s for s in mocks.SESSIONS if s["id"] == sid)
+
+
+def set_session_status(sid: str, status: str) -> dict:
+    if not C.USE_MOCKS:
+        return _real("set_session_status")
+    s = get_session(sid)
+    s["status"] = status
+    return s
+
+
+def create_session(data: dict) -> dict:
+    """data: title, day, kind, duration (int), difficulty, exercises (list[(name, detail)]), note."""
+    if not C.USE_MOCKS:
+        return _real("create_session")
+    exercises = data["exercises"]
+    duration = data["duration"]
+    if exercises:
+        n = len(exercises)
+        word = "cvik" if n == 1 else "cviky" if 2 <= n <= 4 else "cviků"
+        meta = f"{duration} min • {n} {word}"
+    else:
+        kind_label = next((lbl for lbl, k in mocks.WORKOUT_TYPES if k == data["kind"]), data["difficulty"])
+        meta = f"{duration} min • {kind_label.lower()}"
+    next_num = max(
+        (int(s["id"][1:]) for s in mocks.SESSIONS if s.get("id", "").startswith("s") and s["id"][1:].isdigit()),
+        default=0,
+    ) + 1
+    session = {
+        "id": f"s{next_num}",
+        "day": data["day"],
+        "title": data["title"],
+        "meta": meta,
+        "kind": data["kind"],
+        "status": "planned",
+        "duration": duration,
+        "difficulty": data["difficulty"],
+        "exercises": exercises,
+        "note": data.get("note", ""),
+    }
+    day_order = {d: i for i, d in enumerate(mocks.WEEKDAYS)}
+    mocks.SESSIONS.append(session)
+    mocks.SESSIONS.sort(key=lambda s: day_order.get(s["day"], 99))
+    return session

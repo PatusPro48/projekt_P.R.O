@@ -18,8 +18,9 @@ def build(state, go):
             ft.ProgressRing(value=done / len(sessions), width=54, height=54, stroke_width=7,
                             color="#FFFFFF", bgcolor="#6A6DF0"),
         ], vertical_alignment=ft.CrossAxisAlignment.CENTER), padding=20, bgcolor=C.PRIMARY),
-        *[session_card(s) for s in sessions],
+        *[session_card(s, on_click=lambda e, sid=s["id"]: go("workout", session_id=sid)) for s in sessions],
         ft.OutlinedButton("Přidat trénink", icon=ft.Icons.ADD, height=48,
+                          on_click=lambda e: go("workout_new"),
                           style=ft.ButtonStyle(color=C.PRIMARY, shape=ft.RoundedRectangleBorder(radius=14))),
         ft.Container(height=16),
     ], spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)

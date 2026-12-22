@@ -2,7 +2,7 @@
 import flet as ft
 import config as C
 from state import AppState
-from screens import login, home, planner, log, social, profile, challenge, challenge_create
+from screens import login, home, planner, log, social, profile, challenge, challenge_create, workout_create, workout_detail, leaderboard
 
 # (modul obrazovky, popisek, ikona, ikona když je vybráno)
 TABS = [
@@ -14,7 +14,13 @@ TABS = [
 ]
 
 # obrazovky mimo spodní lištu: název -> (modul, která záložka zůstane zvýrazněná)
-ROUTES = {"challenges": (challenge, 3), "challenge_new": (challenge_create, 3)}
+ROUTES = {
+    "challenges": (challenge, 3),
+    "challenge_new": (challenge_create, 3),
+    "leaderboard": (leaderboard, 3),
+    "workout_new": (workout_create, 1),
+    "workout": (workout_detail, 1),
+}
 
 
 def main(page: ft.Page):

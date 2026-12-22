@@ -9,7 +9,7 @@ def build(state, go):
     mine = [c for c in api.get_challenges() if c["joined"]]
     return ft.Column([
         page_title("Sociální", "Porovnej se s kamarády"),
-        section_title("Žebříček týdne"),
+        section_title("Žebříček týdne", "Podle cviku", lambda e: go("leaderboard")),
         card(ft.Column([leaderboard_row(*r) for r in api.get_leaderboard()], spacing=2), padding=8),
         section_title("Challenge", "Zobrazit vše", lambda e: go("challenges")),
         *[challenge_card(c, width=None, on_click=lambda e, i=c["id"]: go("challenges", challenge_id=i))

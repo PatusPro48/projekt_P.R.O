@@ -11,16 +11,53 @@ TODAY = {"title": "Horní tělo", "meta": "45 min • 6 cviků • střední", "
 WEEK = [("Po", "done"), ("Út", "done"), ("St", "rest"), ("Čt", "done"),
         ("Pá", "done"), ("So", "rest"), ("Ne", "today")]
 
-SESSIONS = [
-    {"day": "Po", "title": "Nohy", "meta": "50 min • 7 cviků", "kind": "legs", "status": "done"},
-    {"day": "Út", "title": "Běh 5 km", "meta": "30 min • kardio", "kind": "run", "status": "done"},
-    {"day": "Čt", "title": "Záda a biceps", "meta": "45 min • 6 cviků", "kind": "upper", "status": "done"},
-    {"day": "Pá", "title": "Core", "meta": "25 min • 5 cviků", "kind": "time", "status": "done"},
-    {"day": "Ne", "title": "Horní tělo", "meta": "45 min • 6 cviků", "kind": "upper", "status": "planned"},
-]
-
 EXERCISES = [("Bench press", "4 × 8"), ("Přítahy jednoruč", "3 × 10"), ("Tlaky na ramena", "3 × 10"),
              ("Kliky", "3 × 15"), ("Triceps kladka", "3 × 12"), ("Plank", "3 × 45 s")]
+
+SESSIONS = [
+    {
+        "id": "s1", "day": "Po", "title": "Nohy", "meta": "50 min • 7 cviků",
+        "kind": "legs", "status": "done", "duration": 50, "difficulty": "Těžká",
+        "exercises": [
+            ("Dřep", "4 × 8"), ("Rumunský mrtvý tah", "3 × 10"), ("Výpady", "3 × 12"),
+            ("Leg press", "3 × 12"), ("Zakopávání", "3 × 12"), ("Předkopávání", "3 × 12"),
+            ("Výpony na lýtka", "4 × 15"),
+        ],
+        "note": "Hlídat hloubku dřepů.",
+    },
+    {
+        "id": "s2", "day": "Út", "title": "Běh 5 km", "meta": "30 min • kardio",
+        "kind": "run", "status": "done", "duration": 30, "difficulty": "Střední",
+        "exercises": [],
+        "note": "Lehké rovnoměrné tempo venku.",
+    },
+    {
+        "id": "s3", "day": "Čt", "title": "Záda a biceps", "meta": "45 min • 6 cviků",
+        "kind": "upper", "status": "done", "duration": 45, "difficulty": "Střední",
+        "exercises": [
+            ("Shyby", "4 × 8"), ("Přítahy činky v předklonu", "4 × 10"),
+            ("Stahování kladky", "3 × 12"), ("Přítahy spodní kladky", "3 × 12"),
+            ("Bicepsový zdvih", "3 × 12"), ("Kladivový zdvih", "3 × 12"),
+        ],
+        "note": "",
+    },
+    {
+        "id": "s4", "day": "Pá", "title": "Core", "meta": "25 min • 5 cviků",
+        "kind": "time", "status": "done", "duration": 25, "difficulty": "Lehká",
+        "exercises": [
+            ("Plank", "3 × 45 s"), ("Boční plank", "3 × 30 s"),
+            ("Dead bug", "3 × 12"), ("Russian twist", "3 × 20"),
+            ("Přednožování", "3 × 12"),
+        ],
+        "note": "Pauza 30 sekund mezi sériemi.",
+    },
+    {
+        "id": "s5", "day": "Ne", "title": "Horní tělo", "meta": "45 min • 6 cviků",
+        "kind": "upper", "status": "planned", "duration": 45, "difficulty": "Střední",
+        "exercises": list(EXERCISES),
+        "note": "",
+    },
+]
 
 CHALLENGES = [
     {"id": "pushups", "title": "100 kliků denně", "subtitle": "S 5 kamarády", "kind": "push",
@@ -68,6 +105,63 @@ LEADERBOARD = [("1", "Lucie", "LN", 2480, False), ("2", "Tomáš (ty)", "TK", 23
                ("3", "Martin", "MB", 2090, False), ("4", "Eliška", "EV", 1870, False),
                ("5", "Jakub", "JH", 1640, False)]
 
+EXERCISE_LEADERBOARDS = {
+    "Celkem (týden)": {
+        "unit": "b.",
+        "rows": LEADERBOARD,
+    },
+    "Bench press": {
+        "unit": "kg",
+        "rows": [
+            ("1", "Martin", "MB", 95, False),
+            ("2", "Jakub", "JH", 85, False),
+            ("3", "Tomáš (ty)", "TK", 80, True),
+            ("4", "Lucie", "LN", 55, False),
+            ("5", "Eliška", "EV", 45, False),
+        ],
+    },
+    "Dřep": {
+        "unit": "kg",
+        "rows": [
+            ("1", "Martin", "MB", 120, False),
+            ("2", "Tomáš (ty)", "TK", 100, True),
+            ("3", "Jakub", "JH", 95, False),
+            ("4", "Lucie", "LN", 80, False),
+            ("5", "Eliška", "EV", 70, False),
+        ],
+    },
+    "Mrtvý tah": {
+        "unit": "kg",
+        "rows": [
+            ("1", "Tomáš (ty)", "TK", 140, True),
+            ("2", "Martin", "MB", 135, False),
+            ("3", "Jakub", "JH", 120, False),
+            ("4", "Lucie", "LN", 95, False),
+            ("5", "Eliška", "EV", 85, False),
+        ],
+    },
+    "Kliky": {
+        "unit": "opak.",
+        "rows": [
+            ("1", "Lucie", "LN", 48, False),
+            ("2", "Tomáš (ty)", "TK", 42, True),
+            ("3", "Martin", "MB", 38, False),
+            ("4", "Eliška", "EV", 32, False),
+            ("5", "Jakub", "JH", 28, False),
+        ],
+    },
+    "Plank": {
+        "unit": "s",
+        "rows": [
+            ("1", "Eliška", "EV", 185, False),
+            ("2", "Lucie", "LN", 160, False),
+            ("3", "Tomáš (ty)", "TK", 130, True),
+            ("4", "Martin", "MB", 115, False),
+            ("5", "Jakub", "JH", 95, False),
+        ],
+    },
+}
+
 PROFILE = {
     **USER,
     "name": "Tomáš Kovář", "handle": "@tomas.k",
@@ -105,3 +199,18 @@ CHALLENGE_TYPES = [("Kliky", "push", "kliků"), ("Běh", "run", "km"), ("Plank",
 KIND_COLORS = {"push": C.PRIMARY, "run": C.STREAK, "time": C.TEAL, "legs": "#8B5CF6"}
 
 FRIENDS = [("Lucie", "LN"), ("Martin", "MB"), ("Eliška", "EV"), ("Jakub", "JH"), ("Petra", "PS")]
+
+WEEKDAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"]
+
+WORKOUT_TYPES = [
+    ("Horní tělo", "upper"),
+    ("Nohy", "legs"),
+    ("Síla", "push"),
+    ("Běh", "run"),
+    ("Kardio", "cardio"),
+    ("Core / čas", "time"),
+]
+
+DIFFICULTIES = ["Lehká", "Střední", "Těžká"]
+
+EXERCISE_PRESETS = ["Bench press", "Dřep", "Mrtvý tah", "Přítahy", "Kliky", "Plank"]

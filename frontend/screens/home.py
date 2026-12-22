@@ -98,7 +98,7 @@ def build(state, go):
                    scroll=ft.ScrollMode.HIDDEN, spacing=12),
         ], spacing=10),
         ft.Column([
-            section_title("Tento týden s kamarády", "Žebříček", lambda e: go(3)),
+            section_title("Tento týden s kamarády", "Žebříček", lambda e: go("leaderboard")),
             card(ft.Column([leaderboard_row(*r) for r in board], spacing=2), padding=8),
         ], spacing=10),
         ft.Container(height=16),
