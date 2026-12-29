@@ -117,7 +117,12 @@ def create_challenge(data: dict) -> dict:
     else:
         period = f"{start.day}. {start.month}.–{end.day}. {end.month}."
     invited = data["invited"]
-    cid = f"c{len(mocks.CHALLENGES) + 1}"
+    next_num = max(
+        (int(item["id"][1:]) for item in mocks.CHALLENGES
+         if item.get("id", "").startswith("c") and item["id"][1:].isdigit()),
+        default=0,
+    ) + 1
+    cid = f"c{next_num}"
     c = {
         "id": cid, "title": data["title"],
         "subtitle": f"S kamarády: {len(invited)}" if invited else "Jen ty",
@@ -132,6 +137,13 @@ def create_challenge(data: dict) -> dict:
     mocks.CHALLENGES.insert(0, c)
     mocks.CHALLENGE_BOARDS[cid] = [("1", "Tomáš (ty)", "TK", 0, True)]
     return c
+
+
+def delete_challenge(cid: str) -> None:
+    if not C.USE_MOCKS:
+        return _real("delete_challenge")
+    mocks.CHALLENGES[:] = [c for c in mocks.CHALLENGES if c["id"] != cid]
+    mocks.CHALLENGE_BOARDS.pop(cid, None)
 
 
 def get_workout_types() -> list:
