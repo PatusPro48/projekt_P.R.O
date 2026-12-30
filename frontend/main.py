@@ -45,7 +45,7 @@ NAV_GROUPS = [
 ]
 
 
-def _build_nav_menu(current, navigate, logout):
+def _build_nav_menu(current, navigate, logout, toggle_theme):
     items = []
     for idx, (group_title, entries) in enumerate(NAV_GROUPS):
         if idx > 0:
@@ -82,6 +82,30 @@ def _build_nav_menu(current, navigate, logout):
                 )
             )
     items.append(ft.PopupMenuItem(height=8, disabled=True, content=ft.Divider(height=1)))
+    items.append(
+        ft.PopupMenuItem(
+            height=42,
+            on_click=lambda e: toggle_theme(),
+            content=ft.Row(
+                [
+                    ft.Icon(
+                        ft.Icons.LIGHT_MODE_OUTLINED if C.DARK else ft.Icons.DARK_MODE_OUTLINED,
+                        size=18,
+                        color=C.INK,
+                    ),
+                    ft.Text(
+                        "Světlý režim" if C.DARK else "Tmavý režim",
+                        size=14,
+                        weight=ft.FontWeight.W_500,
+                        color=C.INK,
+                        expand=True,
+                    ),
+                ],
+                spacing=10,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+        )
+    )
     items.append(
         ft.PopupMenuItem(
             height=42,
@@ -144,8 +168,14 @@ def main(page: ft.Page):
     root = ft.Container(expand=True)          # sem se vkládá aktuální obrazovka
     page.add(ft.SafeArea(root, expand=True))
 
+    def apply_theme():
+        page.bgcolor = C.BG
+        page.theme = ft.Theme(color_scheme_seed=C.PRIMARY)
+        page.theme_mode = ft.ThemeMode.DARK if C.DARK else ft.ThemeMode.LIGHT
+
     def show_login():
         state.user = None
+        apply_theme()
         page.bottom_appbar = None
         page.navigation_bar = None
         root.content = login.build(on_login=show_app)
@@ -154,6 +184,7 @@ def main(page: ft.Page):
     def show_app(user):
         state.user = user
         body = ft.Container(expand=True, padding=ft.Padding.only(left=18, right=18, top=12))
+        current_route = {"target": 0, "kw": {}}
         nav_row = ft.Row(
             spacing=0,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -174,12 +205,21 @@ def main(page: ft.Page):
             content=nav_row,
         )
 
+        def toggle_theme():
+            C.set_dark_mode(not C.DARK)
+            apply_theme()
+            menu_btn.bgcolor = C.SURFACE
+            bottom_bar.bgcolor = C.SURFACE
+            navigate(current_route["target"], **current_route["kw"])
+
         def navigate(target, **kw):
             """target = číslo záložky, nebo název z ROUTES; kw se předá obrazovce."""
+            current_route["target"] = target
+            current_route["kw"] = kw
             module, tab = ROUTES[target] if isinstance(target, str) else (TABS[target][0], target)
             state.tab = tab
             is_subroute = isinstance(target, str)
-            menu_btn.items = _build_nav_menu(target, navigate, show_login)
+            menu_btn.items = _build_nav_menu(target, navigate, show_login, toggle_theme)
             menu_btn.content = _nav_item(ft.Icons.MENU, "Menu", is_subroute, expand=False)
             nav_row.controls = [
                 *[
@@ -196,6 +236,7 @@ def main(page: ft.Page):
             body.content = module.build(state, navigate, **kw)
             page.update()
 
+        state.toggle_theme = toggle_theme
         root.content = body
         page.bottom_appbar = bottom_bar
         page.navigation_bar = None

@@ -19,7 +19,7 @@ def _header(user):
         ft.Row([
             ft.CircleAvatar(content=ft.Text(user["initials"], weight=ft.FontWeight.W_700, color=C.PRIMARY),
                             bgcolor=C.PRIMARY_SOFT, radius=22),
-            ft.Column([ft.Text(f"Ahoj, {user['name']}", size=20, weight=ft.FontWeight.W_800, color=C.INK),
+            ft.Column([ft.Text(user["name"], size=20, weight=ft.FontWeight.W_800, color=C.INK),
                        ft.Text(f"{DAYS[d.weekday()]} {d.day}. {MONTHS[d.month - 1]}", size=13, color=C.MUTED)],
                       spacing=0),
         ], spacing=12),
@@ -27,7 +27,8 @@ def _header(user):
             ft.Row([ft.Icon(ft.Icons.LOCAL_FIRE_DEPARTMENT, color=C.STREAK, size=20),
                     ft.Text(str(user["streak"]), weight=ft.FontWeight.W_800, color=C.STREAK, size=16)],
                    spacing=4),
-            padding=ft.Padding.symmetric(horizontal=12, vertical=8), bgcolor="#FFE9E3", border_radius=30),
+            padding=ft.Padding.symmetric(horizontal=12, vertical=8),
+            bgcolor=ft.Colors.with_opacity(0.16, C.STREAK), border_radius=30),
     ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
 
 
@@ -69,7 +70,8 @@ def _week_strip(week):
             c = ft.Container(ft.Icon(ft.Icons.BEDTIME_OUTLINED, size=17, color=C.MUTED), width=38,
                              height=38, border_radius=19, bgcolor=C.BG, alignment=ft.Alignment.CENTER)
         else:
-            c = ft.Container(width=38, height=38, border_radius=19, border=ft.Border.all(1.5, "#D5DAE6"))
+            c = ft.Container(width=38, height=38, border_radius=19,
+                             border=ft.Border.all(1.5, ft.Colors.with_opacity(0.35, C.MUTED)))
         today = state == "today"
         return ft.Column([c, ft.Text(label, size=12, color=C.INK if today else C.MUTED,
                                      weight=ft.FontWeight.W_700 if today else ft.FontWeight.W_500)],

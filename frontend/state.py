@@ -16,4 +16,5 @@ from typing import Callable, Optional
 class AppState:
     user: Optional[dict] = None
     tab: int = 0
-    logout: Optional[Callable] = None   # nastaví main.py
+    logout: Optional[Callable] = None        # nastaví main.py
+    toggle_theme: Optional[Callable] = None  # nastaví main.py

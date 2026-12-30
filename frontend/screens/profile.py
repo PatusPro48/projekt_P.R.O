@@ -151,7 +151,18 @@ def build(state, go):
     recent = [s for s in api.get_sessions() if s["status"] == "done"][-3:]
 
     settings = card(
-        _setting(ft.Icons.NOTIFICATIONS_NONE, "Oznámení", ft.Switch(value=True, active_color=C.PRIMARY)),
+        ft.Column([
+            _setting(ft.Icons.NOTIFICATIONS_NONE, "Oznámení", ft.Switch(value=True, active_color=C.PRIMARY)),
+            _setting(
+                ft.Icons.DARK_MODE_OUTLINED if C.DARK else ft.Icons.LIGHT_MODE_OUTLINED,
+                "Tmavý režim",
+                ft.Switch(
+                    value=C.DARK,
+                    active_color=C.PRIMARY,
+                    on_change=lambda e: state.toggle_theme() if state.toggle_theme else None,
+                ),
+            ),
+        ], spacing=4),
         padding=8)
 
     return ft.Column([

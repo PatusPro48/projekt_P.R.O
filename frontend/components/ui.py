@@ -16,8 +16,9 @@ def fmt_num(v):
     return f"{int(v):,}".replace(",", " ")
 
 
-def card(content, padding=16, bgcolor=C.SURFACE, on_click=None):
-    return ft.Container(content=content, padding=padding, bgcolor=bgcolor,
+def card(content, padding=16, bgcolor=None, on_click=None):
+    return ft.Container(content=content, padding=padding,
+                        bgcolor=C.SURFACE if bgcolor is None else bgcolor,
                         border_radius=20, on_click=on_click)
 
 
