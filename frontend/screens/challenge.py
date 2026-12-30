@@ -13,7 +13,7 @@ def _chip(icon, text):
                        spacing=6, tight=True))
 
 
-def _detail(c, board, go, join):
+def _detail(c, board, go, join, on_delete):
     color = c["color"]
     pct = int(c["progress"] * 100)
     ring = ft.Stack([
@@ -74,7 +74,12 @@ def _detail(c, board, go, join):
            ft.Button("Připojit se", icon=ft.Icons.ADD, height=50, on_click=lambda e: join(c["id"]),
                      style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
                                           shape=ft.RoundedRectangleBorder(radius=14))))
-    return [hero, chips, about, leaderboard, cta, ft.Container(height=16)]
+    delete_btn = ft.OutlinedButton(
+        "Smazat challenge", icon=ft.Icons.DELETE_OUTLINE, height=48,
+        on_click=lambda e: on_delete(e, c),
+        style=ft.ButtonStyle(color=C.STREAK, shape=ft.RoundedRectangleBorder(radius=14)),
+    )
+    return [hero, chips, about, leaderboard, cta, delete_btn, ft.Container(height=16)]
 
 
 def build(state, go, challenge_id=None):
@@ -107,7 +112,7 @@ def build(state, go, challenge_id=None):
         root.controls = [
             ft.Row([ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=C.INK, on_click=lambda e: show_list()),
                     ft.Text("Všechny challenge", size=14, color=C.MUTED)], spacing=0),
-            *_detail(c, api.get_challenge_board(cid), go, join),
+            *_detail(c, api.get_challenge_board(cid), go, join, confirm_delete),
         ]
         if update:
             root.update()
@@ -115,6 +120,27 @@ def build(state, go, challenge_id=None):
     def join(cid):
         api.join_challenge(cid)
         show_detail(cid)
+
+    def confirm_delete(e, c):
+        def cancel(ev):
+            ev.page.pop_dialog()
+
+        def do_delete(ev):
+            ev.page.pop_dialog()
+            api.delete_challenge(c["id"])
+            show_list()
+
+        dialog = ft.AlertDialog(
+            title=ft.Text("Smazat challenge?"),
+            content=ft.Text(f"Opravdu chceš smazat „{c['title']}“? Tuto akci nelze vrátit."),
+            actions=[
+                ft.TextButton("Zrušit", on_click=cancel),
+                ft.Button("Smazat", on_click=do_delete,
+                          style=ft.ButtonStyle(bgcolor=C.STREAK, color="#FFFFFF")),
+            ],
+            actions_alignment=ft.MainAxisAlignment.END,
+        )
+        e.page.show_dialog(dialog)
 
     if challenge_id:
         show_detail(challenge_id, update=False)
