@@ -6,32 +6,36 @@ from components.ui import card, fmt_num, page_title, section_title
 from components.leaderboard_row import leaderboard_row
 
 
-def _podium_slot(row, unit, color, height):
+def _podium_slot(row, unit, color, height, on_click=None):
     pos, name, initials, value, me = row
     short_name = name.replace(" (ty)", "")
-    return ft.Column(
-        [
-            ft.CircleAvatar(
-                content=ft.Text(initials, size=14, weight=ft.FontWeight.W_800,
-                                color=C.PRIMARY if me else C.INK),
-                bgcolor=C.PRIMARY_SOFT if me else C.BG,
-                radius=22 if pos == "1" else 19,
-            ),
-            ft.Text(short_name, size=12,
-                    weight=ft.FontWeight.W_700 if me else ft.FontWeight.W_600,
-                    color=C.INK, text_align=ft.TextAlign.CENTER),
-            ft.Text(f"{fmt_num(value)} {unit}", size=11, color=C.MUTED),
-            ft.Container(
-                ft.Text(pos, size=18, weight=ft.FontWeight.W_800, color="#FFFFFF"),
-                width=72,
-                height=height,
-                bgcolor=color,
-                border_radius=ft.BorderRadius.only(top_left=12, top_right=12),
-                alignment=ft.Alignment.CENTER,
-            ),
-        ],
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-        spacing=4,
+    return ft.Container(
+        on_click=on_click,
+        border_radius=14,
+        content=ft.Column(
+            [
+                ft.CircleAvatar(
+                    content=ft.Text(initials, size=14, weight=ft.FontWeight.W_800,
+                                    color=C.PRIMARY if me else C.INK),
+                    bgcolor=C.PRIMARY_SOFT if me else C.BG,
+                    radius=22 if pos == "1" else 19,
+                ),
+                ft.Text(short_name, size=12,
+                        weight=ft.FontWeight.W_700 if me else ft.FontWeight.W_600,
+                        color=C.INK, text_align=ft.TextAlign.CENTER),
+                ft.Text(f"{fmt_num(value)} {unit}", size=11, color=C.MUTED),
+                ft.Container(
+                    ft.Text(pos, size=18, weight=ft.FontWeight.W_800, color="#FFFFFF"),
+                    width=72,
+                    height=height,
+                    bgcolor=color,
+                    border_radius=ft.BorderRadius.only(top_left=12, top_right=12),
+                    alignment=ft.Alignment.CENTER,
+                ),
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=4,
+        ),
     )
 
 
@@ -82,14 +86,21 @@ def build(state, go, exercise=None):
         rows = data["rows"]
         unit = data["unit"]
 
+        def open_user(initials, me, exercise_name=name):
+            if me:
+                return lambda e: go(4)
+            return lambda e, i=initials, ex=exercise_name: go(
+                "user", initials=i, back="leaderboard", back_kwargs={"exercise": ex}
+            )
+
         items = [_my_summary(name, rows, unit)]
         if len(rows) >= 3:
             podium = card(
                 ft.Row(
                     [
-                        _podium_slot(rows[1], unit, C.SILVER, 54),
-                        _podium_slot(rows[0], unit, C.GOLD, 76),
-                        _podium_slot(rows[2], unit, C.BRONZE, 42),
+                        _podium_slot(rows[1], unit, C.SILVER, 54, open_user(rows[1][2], rows[1][4])),
+                        _podium_slot(rows[0], unit, C.GOLD, 76, open_user(rows[0][2], rows[0][4])),
+                        _podium_slot(rows[2], unit, C.BRONZE, 42, open_user(rows[2][2], rows[2][4])),
                     ],
                     alignment=ft.MainAxisAlignment.SPACE_EVENLY,
                     vertical_alignment=ft.CrossAxisAlignment.END,
@@ -100,7 +111,9 @@ def build(state, go, exercise=None):
 
         items.append(section_title("Pořadí"))
         if rows:
-            items.append(card(ft.Column([leaderboard_row(*r, unit=unit) for r in rows], spacing=2), padding=8))
+            items.append(card(ft.Column([
+                leaderboard_row(*r, unit=unit, on_click=open_user(r[2], r[4])) for r in rows
+            ], spacing=2), padding=8))
         else:
             items.append(card(ft.Text("Pro tento cvik zatím nejsou žádné záznamy.", size=13, color=C.MUTED)))
 

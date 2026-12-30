@@ -4,7 +4,7 @@ import config as C
 LOGIN = {"access_token": "fake-token"}
 
 USER = {"name": "Tomáš", "initials": "TK", "email": "tomas@example.com",
-        "streak": 12, "workouts": 47, "points": 2315}
+        "streak": 12, "workouts": 47, "points": 2315, "avatar": None}
 
 TODAY = {"title": "Horní tělo", "meta": "45 min • 6 cviků • střední", "progress": 0.65}
 
@@ -199,6 +199,144 @@ CHALLENGE_TYPES = [("Kliky", "push", "kliků"), ("Běh", "run", "km"), ("Plank",
 KIND_COLORS = {"push": C.PRIMARY, "run": C.STREAK, "time": C.TEAL, "legs": "#8B5CF6"}
 
 FRIENDS = [("Lucie", "LN"), ("Martin", "MB"), ("Eliška", "EV"), ("Jakub", "JH"), ("Petra", "PS")]
+
+USERS = {
+    "LN": {
+        "name": "Lucie Nováková", "initials": "LN", "handle": "@lucie.n",
+        "bio": "Ranní běhy, silový trénink a zdravé soupeření.",
+        "joined": "ve cvičení od května 2026", "friends": 18,
+        "streak": 19, "workouts": 64, "points": 2480, "avatar": None,
+        "activity": [("Po", 45), ("Út", 50), ("St", 30), ("Čt", 40), ("Pá", 35), ("So", 25), ("Ne", 0)],
+        "achievements": [
+            {"title": "Série 7 dní", "desc": "7 dní cvičení v řadě", "kind": "streak", "unlocked": True},
+            {"title": "První 5 km", "desc": "Uběhni 5 km v jednom tréninku", "kind": "run", "unlocked": True},
+            {"title": "Tým", "desc": "Přidej 5 kamarádů", "kind": "social", "unlocked": True},
+            {"title": "Vítěz týdne", "desc": "Skonči první v žebříčku", "kind": "trophy", "unlocked": True},
+            {"title": "Ranní ptáče", "desc": "10 tréninků před 8:00", "kind": "early", "unlocked": True},
+            {"title": "Železo", "desc": "50 silových tréninků", "kind": "weights", "unlocked": False},
+        ],
+        "exercise_levels": {
+            "Bench press": {"level": 4, "title": "Středně pokročilý", "progress": 0.72,
+                            "best": "55 kg × 5", "next": "60 kg × 5"},
+            "Dřep": {"level": 5, "title": "Pokročilý", "progress": 0.54,
+                     "best": "80 kg × 5", "next": "85 kg × 5"},
+            "Mrtvý tah": {"level": 5, "title": "Pokročilý", "progress": 0.48,
+                          "best": "95 kg × 3", "next": "105 kg × 3"},
+            "Kliky": {"level": 8, "title": "Expert", "progress": 0.6,
+                      "best": "48 opakování", "next": "55 opakování"},
+            "Plank": {"level": 5, "title": "Pokročilý", "progress": 0.67,
+                      "best": "2:40 min", "next": "3:00 min"},
+        },
+    },
+    "MB": {
+        "name": "Martin Beneš", "initials": "MB", "handle": "@martin.b",
+        "bio": "Miluju těžké dřepy, bench a dlouhé výběhy o víkendu.",
+        "joined": "ve cvičení od března 2026", "friends": 14,
+        "streak": 8, "workouts": 58, "points": 2090, "avatar": None,
+        "activity": [("Po", 60), ("Út", 0), ("St", 55), ("Čt", 45), ("Pá", 0), ("So", 50), ("Ne", 0)],
+        "achievements": [
+            {"title": "Série 7 dní", "desc": "7 dní cvičení v řadě", "kind": "streak", "unlocked": True},
+            {"title": "První 5 km", "desc": "Uběhni 5 km v jednom tréninku", "kind": "run", "unlocked": True},
+            {"title": "Tým", "desc": "Přidej 5 kamarádů", "kind": "social", "unlocked": True},
+            {"title": "Vítěz týdne", "desc": "Skonči první v žebříčku", "kind": "trophy", "unlocked": False},
+            {"title": "Ranní ptáče", "desc": "10 tréninků před 8:00", "kind": "early", "unlocked": False},
+            {"title": "Železo", "desc": "50 silových tréninků", "kind": "weights", "unlocked": True},
+        ],
+        "exercise_levels": {
+            "Bench press": {"level": 7, "title": "Expert", "progress": 0.5,
+                            "best": "95 kg × 3", "next": "100 kg × 3"},
+            "Dřep": {"level": 6, "title": "Pokročilý", "progress": 0.85,
+                     "best": "120 kg × 3", "next": "125 kg × 3"},
+            "Mrtvý tah": {"level": 6, "title": "Pokročilý", "progress": 0.7,
+                          "best": "135 kg × 3", "next": "145 kg × 3"},
+            "Kliky": {"level": 6, "title": "Pokročilý", "progress": 0.4,
+                      "best": "38 opakování", "next": "45 opakování"},
+            "Plank": {"level": 3, "title": "Začátečník", "progress": 0.45,
+                      "best": "1:55 min", "next": "2:30 min"},
+        },
+    },
+    "EV": {
+        "name": "Eliška Veselá", "initials": "EV", "handle": "@eliska.v",
+        "bio": "Core, planky, mobilita a konzistence každý den.",
+        "joined": "ve cvičení od srpna 2026", "friends": 9,
+        "streak": 15, "workouts": 39, "points": 1870, "avatar": None,
+        "activity": [("Po", 30), ("Út", 35), ("St", 25), ("Čt", 0), ("Pá", 40), ("So", 30), ("Ne", 0)],
+        "achievements": [
+            {"title": "Série 7 dní", "desc": "7 dní cvičení v řadě", "kind": "streak", "unlocked": True},
+            {"title": "První 5 km", "desc": "Uběhni 5 km v jednom tréninku", "kind": "run", "unlocked": True},
+            {"title": "Tým", "desc": "Přidej 5 kamarádů", "kind": "social", "unlocked": True},
+            {"title": "Vítěz týdne", "desc": "Skonči první v žebříčku", "kind": "trophy", "unlocked": False},
+            {"title": "Ranní ptáče", "desc": "10 tréninků před 8:00", "kind": "early", "unlocked": True},
+            {"title": "Železo", "desc": "50 silových tréninků", "kind": "weights", "unlocked": False},
+        ],
+        "exercise_levels": {
+            "Bench press": {"level": 3, "title": "Začátečník", "progress": 0.55,
+                            "best": "45 kg × 5", "next": "50 kg × 5"},
+            "Dřep": {"level": 4, "title": "Středně pokročilý", "progress": 0.4,
+                     "best": "70 kg × 5", "next": "75 kg × 5"},
+            "Mrtvý tah": {"level": 4, "title": "Středně pokročilý", "progress": 0.5,
+                          "best": "85 kg × 3", "next": "90 kg × 3"},
+            "Kliky": {"level": 5, "title": "Pokročilý", "progress": 0.35,
+                      "best": "32 opakování", "next": "40 opakování"},
+            "Plank": {"level": 7, "title": "Expert", "progress": 0.85,
+                      "best": "3:05 min", "next": "3:30 min"},
+        },
+    },
+    "JH": {
+        "name": "Jakub Horák", "initials": "JH", "handle": "@jakub.h",
+        "bio": "Zpátky ve formě po pauze. Krok za krokem.",
+        "joined": "ve cvičení od října 2026", "friends": 7,
+        "streak": 4, "workouts": 28, "points": 1640, "avatar": None,
+        "activity": [("Po", 40), ("Út", 0), ("St", 45), ("Čt", 0), ("Pá", 35), ("So", 20), ("Ne", 0)],
+        "achievements": [
+            {"title": "Série 7 dní", "desc": "7 dní cvičení v řadě", "kind": "streak", "unlocked": False},
+            {"title": "První 5 km", "desc": "Uběhni 5 km v jednom tréninku", "kind": "run", "unlocked": True},
+            {"title": "Tým", "desc": "Přidej 5 kamarádů", "kind": "social", "unlocked": True},
+            {"title": "Vítěz týdne", "desc": "Skonči první v žebříčku", "kind": "trophy", "unlocked": False},
+            {"title": "Ranní ptáče", "desc": "10 tréninků před 8:00", "kind": "early", "unlocked": False},
+            {"title": "Železo", "desc": "50 silových tréninků", "kind": "weights", "unlocked": False},
+        ],
+        "exercise_levels": {
+            "Bench press": {"level": 6, "title": "Pokročilý", "progress": 0.45,
+                            "best": "85 kg × 3", "next": "90 kg × 3"},
+            "Dřep": {"level": 5, "title": "Pokročilý", "progress": 0.3,
+                     "best": "95 kg × 5", "next": "105 kg × 5"},
+            "Mrtvý tah": {"level": 5, "title": "Pokročilý", "progress": 0.55,
+                          "best": "120 kg × 3", "next": "130 kg × 3"},
+            "Kliky": {"level": 4, "title": "Středně pokročilý", "progress": 0.6,
+                      "best": "28 opakování", "next": "35 opakování"},
+            "Plank": {"level": 3, "title": "Začátečník", "progress": 0.3,
+                      "best": "1:35 min", "next": "2:00 min"},
+        },
+    },
+    "PS": {
+        "name": "Petra Svobodová", "initials": "PS", "handle": "@petra.s",
+        "bio": "Cvičím pro radost, dobrou náladu a energii.",
+        "joined": "ve cvičení od listopadu 2026", "friends": 6,
+        "streak": 6, "workouts": 21, "points": 1210, "avatar": None,
+        "activity": [("Po", 0), ("Út", 30), ("St", 0), ("Čt", 35), ("Pá", 25), ("So", 20), ("Ne", 0)],
+        "achievements": [
+            {"title": "Série 7 dní", "desc": "7 dní cvičení v řadě", "kind": "streak", "unlocked": False},
+            {"title": "První 5 km", "desc": "Uběhni 5 km v jednom tréninku", "kind": "run", "unlocked": False},
+            {"title": "Tým", "desc": "Přidej 5 kamarádů", "kind": "social", "unlocked": True},
+            {"title": "Vítěz týdne", "desc": "Skonči první v žebříčku", "kind": "trophy", "unlocked": False},
+            {"title": "Ranní ptáče", "desc": "10 tréninků před 8:00", "kind": "early", "unlocked": False},
+            {"title": "Železo", "desc": "50 silových tréninků", "kind": "weights", "unlocked": False},
+        ],
+        "exercise_levels": {
+            "Bench press": {"level": 2, "title": "Začátečník", "progress": 0.5,
+                            "best": "35 kg × 5", "next": "40 kg × 5"},
+            "Dřep": {"level": 3, "title": "Začátečník", "progress": 0.65,
+                     "best": "55 kg × 5", "next": "60 kg × 5"},
+            "Mrtvý tah": {"level": 3, "title": "Začátečník", "progress": 0.4,
+                          "best": "65 kg × 3", "next": "75 kg × 3"},
+            "Kliky": {"level": 3, "title": "Začátečník", "progress": 0.7,
+                      "best": "20 opakování", "next": "25 opakování"},
+            "Plank": {"level": 2, "title": "Začátečník", "progress": 0.6,
+                      "best": "1:15 min", "next": "1:45 min"},
+        },
+    },
+}
 
 WEEKDAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"]
 

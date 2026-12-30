@@ -18,6 +18,7 @@ def _header(user):
     return ft.Row([
         ft.Row([
             ft.CircleAvatar(content=ft.Text(user["initials"], weight=ft.FontWeight.W_700, color=C.PRIMARY),
+                            foreground_image_src=user.get("avatar"),
                             bgcolor=C.PRIMARY_SOFT, radius=22),
             ft.Column([ft.Text(f"Ahoj, {user['name']}", size=20, weight=ft.FontWeight.W_800, color=C.INK),
                        ft.Text(f"{DAYS[d.weekday()]} {d.day}. {MONTHS[d.month - 1]}", size=13, color=C.MUTED)],
@@ -99,7 +100,12 @@ def build(state, go):
         ], spacing=10),
         ft.Column([
             section_title("Tento týden s kamarády", "Žebříček", lambda e: go("leaderboard")),
-            card(ft.Column([leaderboard_row(*r) for r in board], spacing=2), padding=8),
+            card(ft.Column([
+                leaderboard_row(
+                    *r,
+                    on_click=(lambda e: go(4)) if r[4] else (lambda e, i=r[2]: go("user", initials=i, back=0)),
+                ) for r in board
+            ], spacing=2), padding=8),
         ], spacing=10),
         ft.Container(height=16),
     ], spacing=20, scroll=ft.ScrollMode.AUTO, expand=True)

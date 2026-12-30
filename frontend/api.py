@@ -1,3 +1,4 @@
+import re
 import httpx
 import mocks
 import config as C
@@ -49,6 +50,12 @@ def get_profile() -> dict:
     return mocks.PROFILE if C.USE_MOCKS else _real("profile")
 
 
+def get_user_profile(initials: str) -> dict:
+    if not C.USE_MOCKS:
+        return _real("user_profile")
+    return mocks.USERS[initials]
+
+
 def update_profile(**fields) -> dict:
     if C.USE_MOCKS:
         mocks.PROFILE.update(fields)
@@ -66,6 +73,214 @@ def get_achievements() -> list:
 
 def get_exercise_levels() -> dict:
     return mocks.EXERCISE_LEVELS if C.USE_MOCKS else _real("exercise_levels")
+
+
+def _fmt_weight(w: float) -> str:
+    if float(w).is_integer():
+        return str(int(w))
+    return f"{w:g}".replace(".", ",")
+
+
+def _parse_best_kg(text: str):
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*kg(?:\s*[×x]\s*(\d+))?", text or "")
+    if not m:
+        return None
+    w = float(m.group(1).replace(",", "."))
+    reps = int(m.group(2)) if m.group(2) else 0
+    return (w, reps)
+
+
+def _parse_best_reps(text: str):
+    m = re.search(r"(\d+)\s*opak", text or "")
+    return int(m.group(1)) if m else None
+
+
+def _parse_best_time_s(text: str):
+    if not text:
+        return None
+    m_min = re.search(r"(\d+):(\d+)\s*min", text)
+    if m_min:
+        return int(m_min.group(1)) * 60 + int(m_min.group(2))
+    m_sec = re.search(r"(\d+)\s*s", text)
+    return int(m_sec.group(1)) if m_sec else None
+
+
+def _level_title(level: int) -> str:
+    if level <= 3:
+        return "Začátečník"
+    if level == 4:
+        return "Středně pokročilý"
+    if level <= 6:
+        return "Pokročilý"
+    return "Expert"
+
+
+def _fmt_time(seconds: int) -> str:
+    if seconds >= 60:
+        return f"{seconds // 60}:{seconds % 60:02d} min"
+    return f"{seconds} s"
+
+
+def _update_leaderboard_me(board_name: str, new_value):
+    board = mocks.EXERCISE_LEADERBOARDS.get(board_name)
+    if not board:
+        return
+    rows = board["rows"]
+    updated = [
+        (pos, name, initials, new_value if me else val, me)
+        for pos, name, initials, val, me in rows
+    ]
+    updated.sort(key=lambda r: r[3], reverse=True)
+    reindexed = [(str(i + 1), name, initials, val, me)
+                 for i, (_, name, initials, val, me) in enumerate(updated)]
+    board["rows"] = reindexed
+    if board_name == "Celkem (týden)":
+        mocks.LEADERBOARD[:] = reindexed
+
+
+def get_exercise_pr(name: str):
+    """Vrátí aktuální PR daného cviku (nebo None)."""
+    if not C.USE_MOCKS:
+        return None
+    lv = mocks.EXERCISE_LEVELS.get(name)
+    board = mocks.EXERCISE_LEADERBOARDS.get(name)
+    unit = board["unit"] if board else "kg"
+    if not lv:
+        return {"unit": unit, "best": None, "weight": None, "reps": None, "seconds": None}
+    best = lv["best"]
+    w_info = _parse_best_kg(best)
+    return {
+        "unit": unit,
+        "best": best,
+        "weight": w_info[0] if w_info else None,
+        "reps": w_info[1] if w_info else _parse_best_reps(best),
+        "seconds": _parse_best_time_s(best),
+    }
+
+
+def record_workout(entries: list, session_id: str = None) -> dict:
+    """Uloží zapsaný trénink (včetně vah v kg) a automaticky aktualizuje PR na profilu i v žebříčcích."""
+    if not C.USE_MOCKS:
+        return _real("record_workout")
+
+    new_prs = []
+    for entry in entries:
+        name = entry["exercise"]
+        sets = entry["sets"]
+        if not sets:
+            continue
+        is_time = entry.get("is_time", False)
+        board = mocks.EXERCISE_LEADERBOARDS.get(name)
+        unit = board["unit"] if board else "kg"
+        lv = mocks.EXERCISE_LEVELS.get(name)
+
+        if is_time or unit == "s":
+            best_s = max((s["reps"] for s in sets if s.get("reps")), default=0)
+            if best_s <= 0:
+                continue
+            old_best = lv["best"] if lv else None
+            old_s = _parse_best_time_s(old_best) or 0
+            if best_s > old_s:
+                new_best = _fmt_time(best_s)
+                if lv:
+                    lv["best"] = new_best
+                    next_s = _parse_best_time_s(lv["next"]) or (best_s + 30)
+                    if best_s >= next_s:
+                        lv["level"] += 1
+                        lv["title"] = _level_title(lv["level"])
+                        lv["next"] = _fmt_time(best_s + 30)
+                        lv["progress"] = 0.15
+                    else:
+                        span = max(next_s - old_s, 1)
+                        lv["progress"] = min(0.95, max(0.05, lv["progress"] + (best_s - old_s) / span * (1 - lv["progress"])))
+                else:
+                    mocks.EXERCISE_LEVELS[name] = {
+                        "level": 1, "title": "Začátečník", "progress": 0.2,
+                        "best": new_best, "next": _fmt_time(best_s + 30),
+                    }
+                _update_leaderboard_me(name, best_s)
+                new_prs.append((name, old_best, new_best))
+            continue
+
+        if unit == "opak.":
+            best_r = max((s["reps"] for s in sets if s.get("reps")), default=0)
+            if best_r <= 0:
+                continue
+            old_best = lv["best"] if lv else None
+            old_r = _parse_best_reps(old_best) or 0
+            if best_r > old_r:
+                new_best = f"{best_r} opakování"
+                if lv:
+                    lv["best"] = new_best
+                    next_r = _parse_best_reps(lv["next"]) or (best_r + 10)
+                    if best_r >= next_r:
+                        lv["level"] += 1
+                        lv["title"] = _level_title(lv["level"])
+                        lv["next"] = f"{best_r + 10} opakování"
+                        lv["progress"] = 0.15
+                    else:
+                        lv["progress"] = min(0.95, max(0.05, best_r / next_r))
+                else:
+                    mocks.EXERCISE_LEVELS[name] = {
+                        "level": 1, "title": "Začátečník", "progress": 0.2,
+                        "best": new_best, "next": f"{best_r + 10} opakování",
+                    }
+                _update_leaderboard_me(name, best_r)
+                new_prs.append((name, old_best, new_best))
+            continue
+
+        # Silový cvik měřený v kg
+        weighted = [(s["weight"], s.get("reps") or 0) for s in sets if s.get("weight") and s["weight"] > 0]
+        if not weighted:
+            continue
+        best_w, best_r = max(weighted, key=lambda pair: (pair[0], pair[1]))
+        old_best = lv["best"] if lv else None
+        old_info = _parse_best_kg(old_best) if old_best else None
+        is_new_pr = (
+            old_info is None
+            or best_w > old_info[0]
+            or (best_w == old_info[0] and best_r > old_info[1])
+        )
+        if is_new_pr:
+            new_best = f"{_fmt_weight(best_w)} kg × {best_r}" if best_r > 0 else f"{_fmt_weight(best_w)} kg"
+            if lv:
+                lv["best"] = new_best
+                next_info = _parse_best_kg(lv["next"])
+                next_w = next_info[0] if next_info else best_w + 5
+                next_r = next_info[1] if next_info else (best_r or 5)
+                if best_w >= next_w:
+                    lv["level"] += 1
+                    lv["title"] = _level_title(lv["level"])
+                    lv["next"] = f"{_fmt_weight(best_w + 5)} kg × {next_r}"
+                    lv["progress"] = 0.15
+                else:
+                    old_w = old_info[0] if old_info else max(best_w - 5, 0)
+                    gain = (best_w - old_w) / max(next_w - old_w, 1)
+                    lv["progress"] = min(0.95, max(0.05, lv["progress"] + gain * (1 - lv["progress"])))
+            else:
+                mocks.EXERCISE_LEVELS[name] = {
+                    "level": 1, "title": "Začátečník", "progress": 0.2,
+                    "best": new_best,
+                    "next": f"{_fmt_weight(best_w + 5)} kg × {best_r or 5}",
+                }
+            if board and unit == "kg":
+                val = int(best_w) if float(best_w).is_integer() else best_w
+                _update_leaderboard_me(name, val)
+            new_prs.append((name, old_best, new_best))
+
+    points_added = 50 + 100 * len(new_prs)
+    mocks.PROFILE["workouts"] += 1
+    mocks.USER["workouts"] += 1
+    mocks.PROFILE["points"] += points_added
+    mocks.USER["points"] = mocks.PROFILE["points"]
+    _update_leaderboard_me("Celkem (týden)", mocks.PROFILE["points"])
+
+    if session_id:
+        s = get_session(session_id)
+        s["status"] = "done"
+        s["logged_sets"] = entries
+
+    return {"new_prs": new_prs, "points_added": points_added}
 
 
 
