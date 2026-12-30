@@ -1,9 +1,11 @@
 """Profil uživatele."""
+from pathlib import Path
 import flet as ft
 import api
 import config as C
 from components.ui import page_title, card, section_title
 from components.session_card import session_card
+from components.avatar_cropper import open_avatar_cropper
 
 ACH_ICONS = {
     "streak": ft.Icons.LOCAL_FIRE_DEPARTMENT, "run": ft.Icons.DIRECTIONS_RUN,
@@ -17,13 +19,79 @@ def _field(**kw):
 
 
 def _identity(p, state):
-    """Avatar, jméno, bio a úprava profilu (přepíná se mezi náhledem a editací)."""
-    avatar = ft.CircleAvatar(
+    """Avatar (s importem fotky), jméno, bio a úprava profilu."""
+    picker = getattr(state, "_avatar_picker", None)
+    if picker is None:
+        picker = ft.FilePicker()
+        state._avatar_picker = picker
+
+    avatar_circle = ft.CircleAvatar(
         content=ft.Text(p["initials"], size=26, weight=ft.FontWeight.W_800, color=C.PRIMARY),
-        bgcolor=C.PRIMARY_SOFT, radius=44)
+        foreground_image_src=p.get("avatar"),
+        bgcolor=C.PRIMARY_SOFT,
+        radius=44,
+    )
+    error = ft.Text("", color=C.STREAK, size=12, text_align=ft.TextAlign.CENTER, visible=False)
+    remove_btn = ft.TextButton(
+        "Odebrat fotku",
+        icon=ft.Icons.DELETE_OUTLINE,
+        visible=bool(p.get("avatar")),
+        style=ft.ButtonStyle(color=C.STREAK),
+    )
     col = ft.Column(horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6)
 
+    def set_avatar(data):
+        p.update(api.update_profile(avatar=data))
+        if state.user is not None:
+            state.user["avatar"] = data
+        avatar_circle.foreground_image_src = data
+        remove_btn.visible = bool(data)
+        error.visible = False
+        col.update()
+
+    async def pick_photo(e):
+        try:
+            files = await picker.pick_files(
+                dialog_title="Vybrat profilovou fotku",
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["png", "jpg", "jpeg", "webp", "gif"],
+                allow_multiple=False,
+                with_data=True,
+            )
+            if not files:
+                return
+            f = files[0]
+            data = f.bytes or (Path(f.path).read_bytes() if f.path else None)
+            if not data:
+                raise ValueError("Nepodařilo se načíst soubor.")
+            open_avatar_cropper(e.page, data, on_confirm=set_avatar)
+        except Exception as ex:
+            error.value = f"Fotku se nepodařilo nahrát: {ex}"
+            error.visible = True
+            col.update()
+
+    remove_btn.on_click = lambda e: set_avatar(None)
+
+    avatar = ft.Stack(
+        [
+            ft.Container(content=avatar_circle, on_click=pick_photo, border_radius=44,
+                         tooltip="Změnit profilovou fotku"),
+            ft.Container(
+                content=ft.Icon(ft.Icons.CAMERA_ALT_ROUNDED, size=16, color="#FFFFFF"),
+                width=30, height=30, border_radius=15, bgcolor=C.PRIMARY,
+                border=ft.Border.all(2, C.BG),
+                alignment=ft.Alignment.CENTER,
+                right=0, bottom=0,
+                on_click=pick_photo,
+                tooltip="Nahrát fotku",
+            ),
+        ],
+        width=88, height=88,
+    )
+
     def render(editing=False):
+        error.visible = False
+        remove_btn.visible = bool(p.get("avatar"))
         if editing:
             name = _field(label="Jméno", value=p["name"])
             bio = _field(label="O mně", value=p["bio"], multiline=True, min_lines=2, max_lines=3)
@@ -35,16 +103,28 @@ def _identity(p, state):
                 render()
                 col.update()
 
-            col.controls = [avatar, name, bio,
-                            ft.Row([ft.TextButton("Zrušit", on_click=lambda e: (render(), col.update())),
-                                    ft.Button("Uložit", on_click=save,
-                                              style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF"))],
-                                   alignment=ft.MainAxisAlignment.CENTER)]
+            col.controls = [
+                avatar,
+                ft.Row([
+                    ft.TextButton("Změnit fotku", icon=ft.Icons.PHOTO_LIBRARY_OUTLINED,
+                                  on_click=pick_photo, style=ft.ButtonStyle(color=C.PRIMARY)),
+                    remove_btn,
+                ], alignment=ft.MainAxisAlignment.CENTER, wrap=True),
+                error,
+                name, bio,
+                ft.Row([ft.TextButton("Zrušit", on_click=lambda e: (render(), col.update())),
+                        ft.Button("Uložit", on_click=save,
+                                  style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF"))],
+                       alignment=ft.MainAxisAlignment.CENTER),
+            ]
         else:
             col.controls = [
                 avatar,
-                ft.Text(p["name"], size=22, weight=ft.FontWeight.W_800, color=C.INK),
-                ft.Text(f"{p['handle']} • {p['joined']}", size=13, color=C.MUTED),
+                error,
+                ft.Text(p["name"], size=22, weight=ft.FontWeight.W_800, color=C.INK,
+                        text_align=ft.TextAlign.CENTER),
+                ft.Text(f"{p['handle']} • {p['joined']}", size=13, color=C.MUTED,
+                        text_align=ft.TextAlign.CENTER),
                 ft.Text(p["bio"], size=14, color=C.INK, text_align=ft.TextAlign.CENTER),
                 ft.OutlinedButton("Upravit profil", icon=ft.Icons.EDIT_OUTLINED,
                                   on_click=lambda e: (render(True), col.update()),
@@ -53,7 +133,7 @@ def _identity(p, state):
             ]
 
     render()
-    return col
+    return ft.Container(content=col, alignment=ft.Alignment.CENTER)
 
 
 def _exercise_levels(levels):

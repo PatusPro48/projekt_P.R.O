@@ -52,7 +52,16 @@ def _detail(c, board, go, join, on_delete):
     ], spacing=10))
 
     if board:
-        rows = [leaderboard_row(*r, unit=c["unit"]) for r in board]
+        rows = [
+            leaderboard_row(
+                *r, unit=c["unit"],
+                on_click=(lambda e: go(4)) if r[4] else (
+                    lambda e, i=r[2], cid=c["id"]: go(
+                        "user", initials=i, back="challenges", back_kwargs={"challenge_id": cid}
+                    )
+                ),
+            ) for r in board
+        ]
     else:
         rows = [ft.Text("Zatím nikdo nezačal, buď první.", size=13, color=C.MUTED)]
     leaderboard = ft.Column([section_title("Žebříček"), card(ft.Column(rows, spacing=2), padding=8)],

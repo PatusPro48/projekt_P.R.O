@@ -10,7 +10,12 @@ def build(state, go):
     return ft.Column([
         page_title("Sociální", "Porovnej se s kamarády"),
         section_title("Žebříček týdne", "Podle cviku", lambda e: go("leaderboard")),
-        card(ft.Column([leaderboard_row(*r) for r in api.get_leaderboard()], spacing=2), padding=8),
+        card(ft.Column([
+            leaderboard_row(
+                *r,
+                on_click=(lambda e: go(4)) if r[4] else (lambda e, i=r[2]: go("user", initials=i, back=3)),
+            ) for r in api.get_leaderboard()
+        ], spacing=2), padding=8),
         section_title("Challenge", "Zobrazit vše", lambda e: go("challenges")),
         *[challenge_card(c, width=None, on_click=lambda e, i=c["id"]: go("challenges", challenge_id=i))
           for c in mine],
