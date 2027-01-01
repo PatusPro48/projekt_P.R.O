@@ -2,6 +2,7 @@
 import flet as ft
 import api
 import config as C
+from components.ui import back_bar
 from screens.profile import _stat, _activity, _badge, _exercise_levels
 
 
@@ -52,10 +53,7 @@ def build(state, go, initials=None, back=3, back_kwargs=None):
 
     return ft.Column(
         [
-            ft.Row([
-                ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=C.INK, on_click=go_back),
-                ft.Text("Zpět", size=14, color=C.MUTED),
-            ], spacing=0),
+            back_bar("Zpět", go_back),
             identity,
             ft.Row([
                 _stat(u["streak"], "dní v řadě"),

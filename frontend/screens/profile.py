@@ -3,7 +3,7 @@ from pathlib import Path
 import flet as ft
 import api
 import config as C
-from components.ui import page_title, card, section_title
+from components.ui import page_title, card, section_title, field as _field, dropdown as _dropdown, outlined_button
 from components.session_card import session_card
 from components.avatar_cropper import open_avatar_cropper
 
@@ -12,10 +12,6 @@ ACH_ICONS = {
     "social": ft.Icons.GROUPS, "trophy": ft.Icons.EMOJI_EVENTS,
     "early": ft.Icons.WB_SUNNY_OUTLINED, "weights": ft.Icons.FITNESS_CENTER,
 }
-
-
-def _field(**kw):
-    return ft.TextField(border_radius=14, bgcolor=C.SURFACE, border_color="transparent", **kw)
 
 
 def _identity(p, state):
@@ -126,10 +122,8 @@ def _identity(p, state):
                 ft.Text(f"{p['handle']} • {p['joined']}", size=13, color=C.MUTED,
                         text_align=ft.TextAlign.CENTER),
                 ft.Text(p["bio"], size=14, color=C.INK, text_align=ft.TextAlign.CENTER),
-                ft.OutlinedButton("Upravit profil", icon=ft.Icons.EDIT_OUTLINED,
-                                  on_click=lambda e: (render(True), col.update()),
-                                  style=ft.ButtonStyle(color=C.PRIMARY,
-                                                       shape=ft.RoundedRectangleBorder(radius=14))),
+                outlined_button("Upravit profil", icon=ft.Icons.EDIT_OUTLINED, height=40,
+                                on_click=lambda e: (render(True), col.update())),
             ]
 
     render()
@@ -166,10 +160,9 @@ def _exercise_levels(levels):
 
     first = next(iter(levels))
     show(first)
-    dropdown = ft.Dropdown(
+    dropdown = _dropdown(
         value=first, options=[ft.DropdownOption(key=n, text=n) for n in levels],
-        on_select=on_select, label="Cvik", border_radius=14, filled=True,
-        fill_color=C.SURFACE, border_color="transparent")
+        on_select=on_select, label="Cvik")
     return ft.Column([section_title("Úroveň podle cviku"), dropdown, detail], spacing=10)
 
 
@@ -257,11 +250,10 @@ def build(state, go):
                alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
         ft.Row([_badge(a) for a in ach], wrap=True, spacing=10, run_spacing=10),
         section_title("Poslední tréninky"),
-        *[session_card(s) for s in recent],
+        *[session_card(s, on_click=lambda e, sid=s["id"]: go("workout", session_id=sid)) for s in recent],
         section_title("Nastavení"),
         settings,
-        ft.OutlinedButton("Odhlásit se", icon=ft.Icons.LOGOUT, height=48,
-                          on_click=lambda e: state.logout(),
-                          style=ft.ButtonStyle(color=C.STREAK, shape=ft.RoundedRectangleBorder(radius=14))),
+        outlined_button("Odhlásit se", icon=ft.Icons.LOGOUT, color=C.STREAK,
+                        on_click=lambda e: state.logout()),
         ft.Container(height=16),
     ], spacing=16, scroll=ft.ScrollMode.AUTO, expand=True)

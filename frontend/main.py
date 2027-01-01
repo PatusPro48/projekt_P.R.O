@@ -2,14 +2,14 @@
 import flet as ft
 import config as C
 from state import AppState
-from screens import login, home, planner, log, social, profile, challenge, challenge_create, workout_create, workout_detail, leaderboard, user_profile
+from screens import login, home, planner, log, social, profile, challenge, challenge_create, workout_create, workout_detail, leaderboard, user_profile, people
 
 # (modul obrazovky, popisek, ikona, ikona když je vybráno)
 TABS = [
     (home, "Domů", ft.Icons.HOME_OUTLINED, ft.Icons.HOME),
     (planner, "Plán", ft.Icons.CALENDAR_MONTH_OUTLINED, ft.Icons.CALENDAR_MONTH),
     (log, "Záznam", ft.Icons.EDIT_NOTE_OUTLINED, ft.Icons.EDIT_NOTE),
-    (social, "Sociální", ft.Icons.GROUPS_OUTLINED, ft.Icons.GROUPS),
+    (social, "Komunita", ft.Icons.GROUPS_OUTLINED, ft.Icons.GROUPS),
     (profile, "Profil", ft.Icons.PERSON_OUTLINE, ft.Icons.PERSON),
 ]
 
@@ -18,6 +18,7 @@ ROUTES = {
     "challenges": (challenge, 3),
     "challenge_new": (challenge_create, 3),
     "leaderboard": (leaderboard, 3),
+    "people": (people, 3),
     "user": (user_profile, 3),
     "workout_new": (workout_create, 1),
     "workout": (workout_detail, 1),
@@ -27,21 +28,19 @@ ROUTES = {
 NAV_GROUPS = [
     ("Hlavní", [
         (0, "Domů", ft.Icons.HOME_OUTLINED),
-        (2, "Záznam tréninku", ft.Icons.EDIT_NOTE_OUTLINED),
-    ]),
-    ("Tréninky", [
-        (1, "Plán týdne", ft.Icons.CALENDAR_MONTH_OUTLINED),
+        (1, "Plán", ft.Icons.CALENDAR_MONTH_OUTLINED),
+        (2, "Záznam", ft.Icons.EDIT_NOTE_OUTLINED),
         ("workout_new", "Nový trénink", ft.Icons.ADD_CIRCLE_OUTLINE),
-        ("workout", "Detail tréninku", ft.Icons.FITNESS_CENTER),
     ]),
     ("Komunita", [
-        (3, "Sociální přehled", ft.Icons.GROUPS_OUTLINED),
-        ("leaderboard", "Žebříčky podle cviku", ft.Icons.LEADERBOARD_OUTLINED),
-        ("challenges", "Všechny challenge", ft.Icons.EMOJI_EVENTS_OUTLINED),
+        (3, "Komunitní přehled", ft.Icons.GROUPS_OUTLINED),
+        ("people", "Hledat profily", ft.Icons.SEARCH_ROUNDED),
+        ("leaderboard", "Žebříčky", ft.Icons.LEADERBOARD_OUTLINED),
+        ("challenges", "Challenge", ft.Icons.EMOJI_EVENTS_OUTLINED),
         ("challenge_new", "Nová challenge", ft.Icons.FLAG_OUTLINED),
     ]),
     ("Účet", [
-        (4, "Profil a nastavení", ft.Icons.PERSON_OUTLINE),
+        (4, "Profil", ft.Icons.PERSON_OUTLINE),
     ]),
 ]
 
@@ -219,9 +218,8 @@ def main(page: ft.Page):
             current_route["kw"] = kw
             module, tab = ROUTES[target] if isinstance(target, str) else (TABS[target][0], target)
             state.tab = tab
-            is_subroute = isinstance(target, str)
             menu_btn.items = _build_nav_menu(target, navigate, show_login, toggle_theme)
-            menu_btn.content = _nav_item(ft.Icons.MENU, "Menu", is_subroute, expand=False)
+            menu_btn.content = _nav_item(ft.Icons.MENU, "Menu", False, expand=False)
             nav_row.controls = [
                 *[
                     _nav_item(

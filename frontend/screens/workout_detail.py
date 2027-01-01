@@ -2,20 +2,9 @@
 import flet as ft
 import api
 import config as C
-from components.ui import ICONS, card, section_title
-
-
-def _chip(icon, text):
-    return ft.Container(
-        padding=ft.Padding.symmetric(horizontal=12, vertical=8),
-        border_radius=20,
-        bgcolor=C.SURFACE,
-        content=ft.Row(
-            [ft.Icon(icon, size=16, color=C.PRIMARY), ft.Text(text, size=12, color=C.INK)],
-            spacing=6,
-            tight=True,
-        ),
-    )
+from components.ui import (
+    ICONS, back_bar, card, chip as _chip, outlined_button, primary_button, section_title,
+)
 
 
 def _plural_exercises(n: int) -> str:
@@ -34,27 +23,24 @@ def _render_detail(s, go, toggle_status):
     status_color = C.TEAL if done else C.PRIMARY
 
     hero = card(
-        ft.Column([
-            ft.Row([
-                ft.Container(
-                    ft.Icon(ICONS[s["kind"]], color=C.PRIMARY, size=24),
-                    width=48, height=48, border_radius=16,
-                    bgcolor=C.PRIMARY_SOFT, alignment=ft.Alignment.CENTER,
-                ),
-                ft.Column([
-                    ft.Text(s["title"], size=22, weight=ft.FontWeight.W_800, color=C.INK),
-                    ft.Text(kind_label, size=13, color=C.MUTED),
-                ], spacing=0, expand=True),
-                ft.Container(
-                    ft.Text(status_text, size=12, weight=ft.FontWeight.W_700, color=status_color),
-                    padding=ft.Padding.symmetric(horizontal=10, vertical=6),
-                    border_radius=16,
-                    bgcolor=ft.Colors.with_opacity(0.12, status_color),
-                ),
-            ], spacing=12, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            ft.Text(s["meta"], size=13, color=C.MUTED),
-        ], spacing=10),
-        padding=20,
+        ft.Row([
+            ft.Container(
+                ft.Icon(ICONS[s["kind"]], color=C.PRIMARY, size=24),
+                width=48, height=48, border_radius=16,
+                bgcolor=C.PRIMARY_SOFT, alignment=ft.Alignment.CENTER,
+            ),
+            ft.Column([
+                ft.Text(s["title"], size=22, weight=ft.FontWeight.W_800, color=C.INK),
+                ft.Text(kind_label, size=13, color=C.MUTED),
+            ], spacing=0, expand=True),
+            ft.Container(
+                ft.Text(status_text, size=12, weight=ft.FontWeight.W_700, color=status_color),
+                padding=ft.Padding.symmetric(horizontal=10, vertical=6),
+                border_radius=16,
+                bgcolor=ft.Colors.with_opacity(0.12, status_color),
+            ),
+        ], spacing=12, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        padding=18,
     )
 
     chips_list = [_chip(ft.Icons.CALENDAR_TODAY_OUTLINED, s["day"])]
@@ -102,33 +88,27 @@ def _render_detail(s, go, toggle_status):
 
     if done:
         controls.append(
-            ft.OutlinedButton(
+            outlined_button(
                 "Vrátit mezi naplánované",
                 icon=ft.Icons.RESTART_ALT,
-                height=48,
                 on_click=lambda e: toggle_status(s["id"], "planned"),
-                style=ft.ButtonStyle(color=C.PRIMARY, shape=ft.RoundedRectangleBorder(radius=14)),
             )
         )
     else:
         if exercises:
             controls.append(
-                ft.Button(
+                primary_button(
                     "Otevřít v záznamu",
                     icon=ft.Icons.EDIT_NOTE,
                     height=50,
                     on_click=lambda e: go(2, session_id=s["id"]),
-                    style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                         shape=ft.RoundedRectangleBorder(radius=14)),
                 )
             )
         controls.append(
-            ft.OutlinedButton(
+            outlined_button(
                 "Označit jako hotový",
                 icon=ft.Icons.CHECK_CIRCLE_OUTLINE,
-                height=48,
                 on_click=lambda e: toggle_status(s["id"], "done"),
-                style=ft.ButtonStyle(color=C.PRIMARY, shape=ft.RoundedRectangleBorder(radius=14)),
             )
         )
 
@@ -142,10 +122,7 @@ def build(state, go, session_id=None):
     def show(sid, update=True):
         s = api.get_session(sid)
         root.controls = [
-            ft.Row([
-                ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=C.INK, on_click=lambda e: go(1)),
-                ft.Text("Zpět do plánu", size=14, color=C.MUTED),
-            ], spacing=0),
+            back_bar("Zpět do plánu", lambda e: go(1)),
             *_render_detail(s, go, toggle_status),
         ]
         if update:

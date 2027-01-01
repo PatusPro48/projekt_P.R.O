@@ -3,18 +3,13 @@ from datetime import date
 import flet as ft
 import api
 import config as C
-from components.ui import ICONS, card, page_title
+from components.ui import (
+    ICONS, back_bar, card, dropdown as _dropdown, field as _field,
+    outlined_button, page_title, primary_button,
+)
 
 WEEKDAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"]
 DIFFICULTIES = ["Lehká", "Střední", "Těžká"]
-
-
-def _field(**kw):
-    return ft.TextField(border_radius=14, bgcolor=C.SURFACE, border_color="transparent", **kw)
-
-
-def _dropdown(**kw):
-    return ft.Dropdown(border_radius=14, filled=True, fill_color=C.SURFACE, border_color="transparent", **kw)
 
 
 def _format_exercise_detail(sets_raw: str, reps_raw: str) -> str:
@@ -187,16 +182,13 @@ def build(state, go):
         go("workout", session_id=new["id"])
 
     return ft.Column([
-        ft.Row([
-            ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=C.INK, on_click=lambda e: go(1)),
-            ft.Text("Zpět do plánu", size=14, color=C.MUTED),
-        ], spacing=0),
+        back_bar("Zpět do plánu", lambda e: go(1)),
         page_title("Nový trénink", "Naplánuj si trénink a cviky"),
         title,
         ft.Row([day, workout_type], spacing=10),
         ft.Row([duration, difficulty], spacing=10),
         ft.Row([
-            ft.Text("Cviky", size=18, weight=ft.FontWeight.W_700, color=C.INK),
+            ft.Text("Cviky", size=17, weight=ft.FontWeight.W_700, color=C.INK),
             ex_counter,
         ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
         card(exercises_col, padding=14),
@@ -205,23 +197,10 @@ def build(state, go):
             preset_chips,
             ex_name,
             ft.Row([ex_sets, ex_reps], spacing=10),
-            ft.OutlinedButton(
-                "Přidat cvik",
-                icon=ft.Icons.ADD,
-                height=44,
-                on_click=add_exercise,
-                style=ft.ButtonStyle(color=C.PRIMARY, shape=ft.RoundedRectangleBorder(radius=14)),
-            ),
+            outlined_button("Přidat cvik", icon=ft.Icons.ADD, height=44, on_click=add_exercise),
         ], spacing=10), padding=14),
         note,
-        ft.Button(
-            "Vytvořit trénink",
-            icon=ft.Icons.CHECK,
-            height=50,
-            on_click=create,
-            style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                 shape=ft.RoundedRectangleBorder(radius=14)),
-        ),
+        primary_button("Vytvořit trénink", icon=ft.Icons.CHECK, height=50, on_click=create),
         ft.TextButton("Zrušit", on_click=lambda e: go(1), style=ft.ButtonStyle(color=C.MUTED)),
         ft.Container(height=16),
     ], spacing=14, scroll=ft.ScrollMode.AUTO, expand=True)

@@ -5,9 +5,6 @@ import config as C
 from components.ui import card, section_title, challenge_card
 from components.leaderboard_row import leaderboard_row
 
-def build(page):
-    return ft.Text("Přehled")
-
 DAYS = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"]
 MONTHS = ["ledna", "února", "března", "dubna", "května", "června", "července",
           "srpna", "září", "října", "listopadu", "prosince"]
@@ -99,15 +96,15 @@ def build(state, go):
             ft.Row([challenge_card(c, on_click=lambda e, i=c["id"]: go("challenges", challenge_id=i))
                     for c in challenges if c["joined"]],
                    scroll=ft.ScrollMode.HIDDEN, spacing=12),
-        ], spacing=10),
+        ], spacing=8),
         ft.Column([
-            section_title("Tento týden s kamarády", "Žebříček", lambda e: go("leaderboard")),
+            section_title("Žebříček týdne", "Všechny", lambda e: go("leaderboard")),
             card(ft.Column([
                 leaderboard_row(
                     *r,
                     on_click=(lambda e: go(4)) if r[4] else (lambda e, i=r[2]: go("user", initials=i, back=0)),
                 ) for r in board
             ], spacing=2), padding=8),
-        ], spacing=10),
+        ], spacing=8),
         ft.Container(height=16),
-    ], spacing=20, scroll=ft.ScrollMode.AUTO, expand=True)
+    ], spacing=16, scroll=ft.ScrollMode.AUTO, expand=True)

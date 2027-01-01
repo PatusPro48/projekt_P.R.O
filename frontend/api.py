@@ -1,4 +1,5 @@
 import re
+import unicodedata
 import httpx
 import mocks
 import config as C
@@ -54,6 +55,29 @@ def get_user_profile(initials: str) -> dict:
     if not C.USE_MOCKS:
         return _real("user_profile")
     return mocks.USERS[initials]
+
+
+def _norm(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).lower().strip()
+
+
+def search_profiles(query: str = "") -> list:
+    if not C.USE_MOCKS:
+        return _real("search_profiles")
+    friend_initials = {i for _, i in mocks.FRIENDS}
+    all_users = [
+        {**mocks.PROFILE, "is_me": True, "is_friend": False},
+        *[{**u, "is_me": False, "is_friend": u["initials"] in friend_initials} for u in mocks.USERS.values()],
+    ]
+    all_users.sort(key=lambda u: u["points"], reverse=True)
+    q = _norm(query)
+    if not q:
+        return all_users
+    return [
+        u for u in all_users
+        if q in _norm(u["name"]) or q in _norm(u["handle"]) or q in _norm(u["initials"]) or q in _norm(u.get("bio", ""))
+    ]
 
 
 def update_profile(**fields) -> dict:

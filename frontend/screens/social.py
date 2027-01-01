@@ -1,14 +1,29 @@
 """Kamarádi, žebříček a challenge."""
 import flet as ft
 import api
+import config as C
 from components.ui import page_title, section_title, card, challenge_card
 from components.leaderboard_row import leaderboard_row
 
 
 def build(state, go):
     mine = [c for c in api.get_challenges() if c["joined"]]
+    search_bar = card(
+        ft.Row(
+            [
+                ft.Icon(ft.Icons.SEARCH_ROUNDED, size=20, color=C.MUTED),
+                ft.Text("Hledat profily…", size=14, color=C.MUTED, expand=True),
+                ft.Icon(ft.Icons.CHEVRON_RIGHT_ROUNDED, size=20, color=C.MUTED),
+            ],
+            spacing=10,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
+        padding=ft.Padding.symmetric(horizontal=14, vertical=12),
+        on_click=lambda e: go("people"),
+    )
     return ft.Column([
-        page_title("Sociální", "Porovnej se s kamarády"),
+        page_title("Komunita", "Žebříček a challenge"),
+        search_bar,
         section_title("Žebříček týdne", "Podle cviku", lambda e: go("leaderboard")),
         card(ft.Column([
             leaderboard_row(

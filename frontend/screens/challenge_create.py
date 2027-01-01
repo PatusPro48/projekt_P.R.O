@@ -3,18 +3,13 @@ from datetime import date, timedelta
 import flet as ft
 import api
 import config as C
-from components.ui import card, page_title, section_title
+from components.ui import (
+    back_bar, card, dropdown as _dropdown, field as _field,
+    page_title, primary_button, section_title,
+)
 
 START_OPTIONS = [("Dnes", 0), ("Zítra", 1), ("Za týden", 7)]
 LENGTH_OPTIONS = [("7 dní", 7), ("14 dní", 14), ("30 dní", 30)]
-
-
-def _field(**kw):
-    return ft.TextField(border_radius=14, bgcolor=C.SURFACE, border_color="transparent", **kw)
-
-
-def _dropdown(**kw):
-    return ft.Dropdown(border_radius=14, filled=True, fill_color=C.SURFACE, border_color="transparent", **kw)
 
 
 def build(state, go):
@@ -85,8 +80,7 @@ def build(state, go):
         go("challenges", challenge_id=new["id"])
 
     return ft.Column([
-        ft.Row([ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=C.INK, on_click=lambda e: go("challenges")),
-                ft.Text("Zpět", size=14, color=C.MUTED)], spacing=0),
+        back_bar("Zpět na challenge", lambda e: go("challenges")),
         page_title("Nová challenge", "Vytvoř výzvu pro sebe a kamarády"),
         title, description, activity, goal,
         ft.Row([start, length], spacing=10),
@@ -94,9 +88,7 @@ def build(state, go):
         section_title("Pozvat kamarády"),
         card(ft.Column(boxes, spacing=2), padding=12),
         card(public, padding=12),
-        ft.Button("Vytvořit challenge", icon=ft.Icons.CHECK, height=50, on_click=create,
-                  style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                       shape=ft.RoundedRectangleBorder(radius=14))),
+        primary_button("Vytvořit challenge", icon=ft.Icons.CHECK, height=50, on_click=create),
         ft.TextButton("Zrušit", on_click=lambda e: go("challenges"), style=ft.ButtonStyle(color=C.MUTED)),
         ft.Container(height=16),
     ], spacing=14, scroll=ft.ScrollMode.AUTO, expand=True)

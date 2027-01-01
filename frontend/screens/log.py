@@ -3,7 +3,7 @@ import re
 import flet as ft
 import api
 import config as C
-from components.ui import page_title, card
+from components.ui import page_title, card, primary_button
 
 
 def _parse_sets_target(spec: str):
@@ -93,11 +93,11 @@ def build(state, go, session_id=None):
             visible=False,
             padding=ft.Padding.symmetric(horizontal=8, vertical=3),
             border_radius=12,
-            bgcolor="#FFF4CC",
+            bgcolor=ft.Colors.with_opacity(0.18, C.GOLD),
             content=ft.Row(
                 [
                     ft.Icon(ft.Icons.EMOJI_EVENTS, size=13, color=C.GOLD),
-                    ft.Text("Nové PR!", size=11, weight=ft.FontWeight.W_700, color="#9C6B00"),
+                    ft.Text("Nové PR!", size=11, weight=ft.FontWeight.W_700, color=C.GOLD),
                 ],
                 spacing=3,
                 tight=True,
@@ -334,8 +334,6 @@ def build(state, go, session_id=None):
             bar,
         ], spacing=10)),
         *exercise_cards,
-        ft.Button("Dokončit trénink", height=50, on_click=finish,
-                  style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                       shape=ft.RoundedRectangleBorder(radius=14))),
+        primary_button("Dokončit trénink", icon=ft.Icons.CHECK, height=50, on_click=finish),
         ft.Container(height=16),
     ], spacing=14, scroll=ft.ScrollMode.AUTO, expand=True)

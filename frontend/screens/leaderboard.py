@@ -2,7 +2,7 @@
 import flet as ft
 import api
 import config as C
-from components.ui import card, fmt_num, page_title, section_title
+from components.ui import back_bar, card, dropdown as _dropdown, fmt_num, page_title, section_title
 from components.leaderboard_row import leaderboard_row
 
 
@@ -124,25 +124,18 @@ def build(state, go, exercise=None):
     def on_select(e):
         render(e.control.value)
 
-    dropdown = ft.Dropdown(
+    dropdown = _dropdown(
         label="Cvik",
         value=selected,
         options=[ft.DropdownOption(key=k, text=k) for k in keys],
         on_select=on_select,
-        border_radius=14,
-        filled=True,
-        fill_color=C.SURFACE,
-        border_color="transparent",
     )
 
     render(selected, update=False)
 
     return ft.Column(
         [
-            ft.Row([
-                ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=C.INK, on_click=lambda e: go(3)),
-                ft.Text("Zpět", size=14, color=C.MUTED),
-            ], spacing=0),
+            back_bar("Zpět", lambda e: go(3)),
             page_title("Žebříčky", "Porovnej se s kamarády"),
             dropdown,
             content,

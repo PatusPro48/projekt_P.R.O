@@ -2,15 +2,11 @@
 import flet as ft
 import api
 import config as C
-from components.ui import ICONS, card, page_title, section_title, challenge_card, fmt_num
+from components.ui import (
+    ICONS, back_bar, card, challenge_card, chip as _chip, fmt_num,
+    page_title, primary_button, section_title,
+)
 from components.leaderboard_row import leaderboard_row
-
-
-def _chip(icon, text):
-    return ft.Container(
-        padding=ft.Padding.symmetric(horizontal=12, vertical=8), border_radius=20, bgcolor=C.SURFACE,
-        content=ft.Row([ft.Icon(icon, size=16, color=C.PRIMARY), ft.Text(text, size=12, color=C.INK)],
-                       spacing=6, tight=True))
 
 
 def _detail(c, board, go, join, on_delete):
@@ -67,17 +63,14 @@ def _detail(c, board, go, join, on_delete):
     leaderboard = ft.Column([section_title("Žebříček"), card(ft.Column(rows, spacing=2), padding=8)],
                             spacing=10)
 
-    cta = (ft.Button("Zapsat trénink", icon=ft.Icons.EDIT_NOTE, height=50, on_click=lambda e: go(2),
-                     style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                          shape=ft.RoundedRectangleBorder(radius=14)))
+    cta = (primary_button("Zapsat trénink", icon=ft.Icons.EDIT_NOTE, height=50, on_click=lambda e: go(2))
            if c["joined"] else
-           ft.Button("Připojit se", icon=ft.Icons.ADD, height=50, on_click=lambda e: join(c["id"]),
-                     style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                          shape=ft.RoundedRectangleBorder(radius=14))))
-    delete_btn = ft.OutlinedButton(
-        "Smazat challenge", icon=ft.Icons.DELETE_OUTLINE, height=48,
+           primary_button("Připojit se", icon=ft.Icons.ADD, height=50, on_click=lambda e: join(c["id"])))
+    delete_btn = ft.TextButton(
+        "Smazat challenge",
+        icon=ft.Icons.DELETE_OUTLINE,
         on_click=lambda e: on_delete(e, c),
-        style=ft.ButtonStyle(color=C.STREAK, shape=ft.RoundedRectangleBorder(radius=14)),
+        style=ft.ButtonStyle(color=C.STREAK),
     )
     return [hero, chips, about, leaderboard, cta, delete_btn, ft.Container(height=16)]
 
@@ -94,11 +87,15 @@ def build(state, go, challenge_id=None):
             return [challenge_card(c, width=None, on_click=lambda e, i=c["id"]: show_detail(i)) for c in cs]
 
         root.controls = [
-                        ft.Row([page_title("Challenge", "Soutěž s kamarády"),
-                    ft.Button("Nová", icon=ft.Icons.ADD, on_click=lambda e: go("challenge_new"),
-                              style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                                   shape=ft.RoundedRectangleBorder(radius=14)))],
-                   alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+            ft.Row(
+                [
+                    page_title("Challenge", "Soutěž s kamarády"),
+                    primary_button("Nová", icon=ft.Icons.ADD, height=40,
+                                   on_click=lambda e: go("challenge_new")),
+                ],
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
             section_title("Moje challenge"),
             *(cards(mine) or [ft.Text("Zatím nejsi v žádné challenge.", size=13, color=C.MUTED)]),
             *([section_title("K dispozici"), *cards(other)] if other else []),
@@ -110,8 +107,7 @@ def build(state, go, challenge_id=None):
     def show_detail(cid, update=True):
         c = api.get_challenge(cid)
         root.controls = [
-            ft.Row([ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=C.INK, on_click=lambda e: show_list()),
-                    ft.Text("Všechny challenge", size=14, color=C.MUTED)], spacing=0),
+            back_bar("Všechny challenge", lambda e: show_list()),
             *_detail(c, api.get_challenge_board(cid), go, join, confirm_delete),
         ]
         if update:

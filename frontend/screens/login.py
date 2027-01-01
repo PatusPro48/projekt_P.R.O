@@ -1,13 +1,12 @@
 import flet as ft
 import api
 import config as C
+from components.ui import field, primary_button
 
 
 def build(on_login):
-    email = ft.TextField(label="E-mail", value="tomas@example.com", border_radius=14,
-                         bgcolor=C.SURFACE, border_color="transparent")
-    password = ft.TextField(label="Heslo", password=True, can_reveal_password=True,
-                            border_radius=14, bgcolor=C.SURFACE, border_color="transparent")
+    email = field(label="E-mail", value="tomas@example.com")
+    password = field(label="Heslo", password=True, can_reveal_password=True)
     error = ft.Text("", color=C.STREAK, size=13)
 
     def submit(e):
@@ -29,8 +28,6 @@ def build(on_login):
             ft.Text("Trénuj chytře. Porážej kamarády.", size=14, color=C.MUTED),
             ft.Container(height=24),
             email, password, error,
-            ft.Button("Přihlásit se", on_click=submit, height=50,
-                      style=ft.ButtonStyle(bgcolor=C.PRIMARY, color="#FFFFFF",
-                                           shape=ft.RoundedRectangleBorder(radius=14))),
+            primary_button("Přihlásit se", on_click=submit, height=50),
         ], spacing=12, scroll=ft.ScrollMode.AUTO),
     )
